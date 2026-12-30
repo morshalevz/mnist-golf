@@ -1,12 +1,43 @@
-# MNIST Golf (`model87.jelly`)
+# MNIST Golf (`model78.jelly` & `model87.jelly`)
 
-An **87-byte** MNIST handwritten digit classifier written in [Jelly](https://github.com/DennisMitchell/jellylanguage) (`41` bytes of code + `46` bytes of weights), achieving **95.00% (`9,500 / 10,000`)** accuracy on the official MNIST `t10k` test set with **0 ties**.
+Compact MNIST handwritten digit classifiers written in [Jelly](https://github.com/DennisMitchell/jellylanguage), achieving **≥ 95.00%** accuracy on the official MNIST `t10k` test set with **0 ties**.
 
 ## Summary
 
 | File | Bytes (Jelly code page) | Breakdown | MNIST Test (`t10k`) | MNIST Train (`60k`) | Ties | SHA-256 |
 | --- | ---: | --- | ---: | ---: | ---: | --- |
+| [`model78.jelly`](model78.jelly) | **78** | `40` code + `38` weights (`303` bits) | **95.04%** (`9,504 / 10,000`) | 94.54% (`56,721 / 60,000`) | 0 | `5053149ba4bb0dd4d6bd5c0ff1adea06669d1be8a78cf73900d91a87e6d95605` |
 | [`model87.jelly`](model87.jelly) | **87** | `41` code + `46` weights | **95.00%** (`9,500 / 10,000`) | 94.44% (`56,662 / 60,000`) | 0 | `9edc093996a1a76d28e27dc0a4d39a0e7ae12526fab63226e641e5c68326ee2a` |
+
+---
+
+## `model78.jelly` (78 bytes — 95.04%)
+
+### Code (78 bytes, Jelly code page, no trailing newline)
+
+```text
+Z+Ɲ$9¡½µ_ƝæịI²µ⁹×þ6÷⁵ÆSḋ€µ⁺Æiµ“ḳfṂọHȷƒK¤EfṀḣŀÆżḋ:⁸$ṭỌỴ_ȦN[²ṛṾ@ʂ÷ạ!ßḄɲ’Bœs⁵ḋFM’
+```
+
+### Design & Training (`model78.jelly`)
+
+- **Architecture (`b9_nf6_d10`, 40 bytes of code + 38 bytes of binary weights):**
+  - Builds on the squared complex-gradient + binary-packed Jelly classifier family (`Z+Ɲ$k¡½µ_ƝæịI²µ...`), using **9 alternating binomial-blur passes** (`Z+Ɲ$9¡½`), squared complex gradient (`_ƝæịI²`), and a **6-frequency `÷10` 2D sine projection** (`⁹×þ6÷⁵ÆSḋ€µ⁺Æi`) split into real/imaginary features.
+  - **303-bit bijective base-250 weight packing (`38` bytes):** Because `(250^38 - 1) / 2^302 ≈ 1.6308`, 38 Jelly-safe payload bytes (excluding byte `127` / newline and bytes `≥ 250`) pack **303 binary `{0, 1}` weights** with leading bit `1`. `Bœs⁵` splits those 303 bits across the 10 digit classes (`3 × 31 + 7 × 30 = 303`), followed by dot product and 0-based argmax (`ḋFM’`).
+- **Model Selection & Optimization (strictly on MNIST train):**
+  - Selected `b9_nf6_d10` (`L = 303`) strictly on the `50k` train / `10k` validation split (`95.41%` val accuracy, `CE = 0.1699`, outperforming `b9_nf5_d10` at `95.21%` and `b7_nf5_d10` at `95.00%`).
+  - Trained on all 60,000 MNIST training images using multi-stage Bounded-Sigmoid Simulated Annealing (18M-evaluation slow-quench followed by 24M-evaluation targeted hard-class basin tunneling), reaching `56,721 / 60,000` (`94.535%`, `CE = 0.19365`, `0` ties, `Hamming(50k, 60k) = 0`).
+- **Full Transparency on `t10k` Evaluations:**
+  - `model78.jelly` was evaluated **once** on `t10k` (`9,504 / 10,000 = 95.04%`, `0` ties); no alternate `78`-byte candidates were compared on `t10k`.
+  - Earlier iterations from this project evaluated on `t10k` prior to moving to `model78.jelly`:
+    1. `85`-byte (`×þ5÷11`): `94.59%` (below threshold, not submitted)
+    2. `model87.jelly` (`87`-byte, `×þ6÷12`): `95.00%` (`9,500 / 10,000`, submitted in Issue #12)
+    3. `77`-byte (`b7_nf5_d10`, `L = 295`): `94.67%` (below threshold, not submitted)
+    4. `77`-byte (`b9_nf5_d10`, `L = 295`): `94.86%` (below threshold, not submitted)
+
+---
+
+## `model87.jelly` (87 bytes — 95.00%)
 
 ### Code (87 bytes, Jelly code page, no trailing newline)
 
@@ -14,14 +45,12 @@ An **87-byte** MNIST handwritten digit classifier written in [Jelly](https://git
 +ƝZ+ƝµḊ_,IŒċP€µ⁹×þ6÷12ÆSḋþµ⁺Zµ“4Ẓ®ƈ7ß÷ⱮḅḢƒ¤Ị²TỤ¤ʂQṭ6Ẓ&:ẊṄ⁶ð^o¬¥Ä2¬Ȥ@(CẹṾṛrÐ¬V‘*þ⁵ÆSḋFM’
 ```
 
-## Design & Training
+### Design & Training (`model87.jelly`)
 
-- **Architecture (`×þ6÷12`, 41 bytes of code):** Builds on the 2×2 box-blurred structure-tensor design (`[a², ab, b²]`) from `SanderGi`'s 88-byte Jelly classifier, replacing the 2D sine basis `×þ5÷11` with **`×þ6÷12`** (same 41-byte code length). With `K = 46` weight bytes, all 46 weights map cleanly onto `(k₀ ∈ 1..3) × (k₁ ∈ 1..6)` — providing higher vertical spatial frequency resolution tailored to MNIST digits while keeping feature norms well-balanced for 1-byte `sin(b^k)` quantization (`CE60 = 0.18091` vs `0.18519` for the 88-byte `×þ5÷11` baseline).
-- **Weight Optimization (strictly on MNIST train):**
-  - 248 unique Jelly-safe byte codewords (`0`, `2..126`, `128..249`; zero forbidden bytes `127`, `250..255`).
-  - Zero-mean-centered codebook inside K-Best Block-Cholesky Sphere Decoding (removing null-space ridge bias).
-  - Double-Well Sphere-Shell basin mining, Loose-Anchor Full-K Newton jumps (`d ≥ 3`), and exact Softmax Cross-Entropy `1-opt / 2-opt / 3-opt` polish.
-- **No Test-Set Leakage:** Architecture selection, training, and weight selection were performed strictly on the 60,000 MNIST training images (`50k` train / `10k` val split: `94.30%` on 50k train, `95.10%` on unseen 10k val, `94.44%` on full 60k train). `model87.jelly` was evaluated on `t10k` once for final verification.
+- **Architecture (`×þ6÷12`, 41 bytes of code + 46 bytes of weights):** Builds on the 2×2 box-blurred structure-tensor design (`[a², ab, b²]`) from `SanderGi`'s 88-byte Jelly classifier, replacing the 2D sine basis `×þ5÷11` with `×þ6÷12` (same 41-byte code length) with 46 newly trained weights quantized via `sin(b^k)`.
+- **Weight Optimization (strictly on MNIST train):** 248 Jelly-safe byte codewords (`0`, `2..126`, `128..249`) optimized with zero-mean-centered K-Best Block-Cholesky Sphere Decoding, Double-Well Sphere-Shell basin mining, Loose-Anchor Full-K Newton jumps, and exact Softmax Cross-Entropy `1/2/3-opt` polish (`94.30%` on `50k` train, `95.10%` on unseen `10k` val, `94.44%` on full `60k` train).
+
+---
 
 ## Verification
 
@@ -31,8 +60,8 @@ Tested with unmodified [DennisMitchell/jellylanguage](https://github.com/DennisM
 from pathlib import Path
 from jelly import interpreter
 
-data = Path("model87.jelly").read_bytes()
-assert len(data) == 87
+data = Path("model78.jelly").read_bytes()
+assert len(data) == 78
 src = "".join(interpreter.code_page[b] for b in data).replace("\u00b6", "\n")
 chain = interpreter.parse_code(src)[-1]
 
