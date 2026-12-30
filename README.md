@@ -1,4 +1,4 @@
-# MNIST Golf (`model78.jelly` & `model87.jelly`)
+# MNIST Golf (`model78_v2.jelly`, `model78.jelly` & `model87.jelly`)
 
 Compact MNIST handwritten digit classifiers written in [Jelly](https://github.com/DennisMitchell/jellylanguage), achieving **≥ 95.00%** accuracy on the official MNIST `t10k` test set with **0 ties**.
 
@@ -6,8 +6,27 @@ Compact MNIST handwritten digit classifiers written in [Jelly](https://github.co
 
 | File | Bytes (Jelly code page) | Breakdown | MNIST Test (`t10k`) | MNIST Train (`60k`) | Ties | SHA-256 |
 | --- | ---: | --- | ---: | ---: | ---: | --- |
+| [`model78_v2.jelly`](model78_v2.jelly) | **78** | `40` code + `38` weights (`303` bits) | **95.06%** (`9,506 / 10,000`) | 94.56% (`56,734 / 60,000`) | 0 | `20d4a807f33501a5f599c0d50c223d1fc5b4ed5ffc84d432381739d0024383dc` |
 | [`model78.jelly`](model78.jelly) | **78** | `40` code + `38` weights (`303` bits) | **95.04%** (`9,504 / 10,000`) | 94.54% (`56,721 / 60,000`) | 0 | `5053149ba4bb0dd4d6bd5c0ff1adea06669d1be8a78cf73900d91a87e6d95605` |
 | [`model87.jelly`](model87.jelly) | **87** | `41` code + `46` weights | **95.00%** (`9,500 / 10,000`) | 94.44% (`56,662 / 60,000`) | 0 | `9edc093996a1a76d28e27dc0a4d39a0e7ae12526fab63226e641e5c68326ee2a` |
+
+---
+
+## `model78_v2.jelly` (78 bytes — 95.06%)
+
+### Code (78 bytes, Jelly code page, no trailing newline)
+
+```text
+Z+Ɲ$9¡½µ_ƝæịI²µ⁹×þ6÷⁵ÆSḋ€µ⁺Æiµ“ḳfṂọYu#ɓ:ėṀnġẒɼfỴṚƲẠạ⁻⁾ẇḣĖ°⁾żðiCtċ;ȯg/’Bœs⁵ḋFM’
+```
+
+### Design & Training (`model78_v2.jelly`)
+
+- **Architecture (`b9_nf6_d10`, 40 bytes of code + 38 bytes of binary weights):** Same `40B` code + `38B` (`303`-bit) base-250 binary packing as `model78.jelly`.
+- **Upgraded Global Optimization (strictly on MNIST `train60k`):**
+  - Replaced local SA with **Global Continuous-to-Binary Homotopy** (proximal concave penalty + sigmoid continuation across 28 trajectories), **Multi-Parent Exact Class-Row Memetic Recombination**, **Path Relinking**, **8-Replica Parallel Tempering**, **Top-12 Confused-Pair 2-Class LNS**, and **Exhaustive Cross-2 / Same-3 Polish** under the balanced `BAL45` objective (`α = 4.8, γ = 0.14, w_err = 0.45`).
+  - Improved `model78.jelly` simultaneously on every zero-leakage `60k` metric before testing: `train60k` `56,721 → 56,734` (`94.557%`), optimal-scale Softmax CE `0.19365 → 0.19079` (`s* = 2.00`), `REF` loss `0.06863 → 0.06828`, and average OOD robustness on shifted/stroke/noisy `train60k` `90.72% → 90.96%`.
+- **Test Verification:** Evaluated once in unmodified Dennis Mitchell Jelly (`70c9fd9`) on `t10k`: **`9,506 / 10,000` (`95.06%`, `0` ties)**.
 
 ---
 
