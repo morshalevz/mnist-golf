@@ -1,4 +1,4 @@
-# MNIST Golf (`model78_v3.jelly`, `model78_v2.jelly`, `model78.jelly` & `model87.jelly`)
+# MNIST Golf (`model77.jelly`, `model78_v3.jelly`, `model78_v2.jelly`, `model78.jelly` & `model87.jelly`)
 
 Compact MNIST handwritten digit classifiers written in [Jelly](https://github.com/DennisMitchell/jellylanguage), achieving **≥ 95.00%** accuracy on the official MNIST `t10k` test set with **0 ties**.
 
@@ -6,10 +6,30 @@ Compact MNIST handwritten digit classifiers written in [Jelly](https://github.co
 
 | File | Bytes (Jelly code page) | Breakdown | MNIST Test (`t10k`) | MNIST Train (`60k`) | Ties | SHA-256 |
 | --- | ---: | --- | ---: | ---: | ---: | --- |
+| [`model77.jelly`](model77.jelly) | **77** | `40` code + `37` weights (`295` bits, `b9_nf5_d10`) | **95.17%** (`9,517 / 10,000`) | **94.45%** (`56,670 / 60,000`) | 0 | `32466d494ff8419f39ea39e498e2bf6a0fb64a21724c2f21c470f4f82965350f` |
 | [`model78_v3.jelly`](model78_v3.jelly) | **78** | `40` code + `38` weights (`303` bits, `b9_nf5_d10`) | **95.22%** (`9,522 / 10,000`) | **94.63%** (`56,780 / 60,000`) | 0 | `9626ae9f82a55b8d9f2a265ab2470c7f8e1ec8c92eca4e3368c03390ec017c39` |
 | [`model78_v2.jelly`](model78_v2.jelly) | **78** | `40` code + `38` weights (`303` bits, `b9_nf6_d10`) | **95.06%** (`9,506 / 10,000`) | 94.56% (`56,734 / 60,000`) | 0 | `20d4a807f33501a5f599c0d50c223d1fc5b4ed5ffc84d432381739d0024383dc` |
 | [`model78.jelly`](model78.jelly) | **78** | `40` code + `38` weights (`303` bits, `b9_nf6_d10`) | **95.04%** (`9,504 / 10,000`) | 94.54% (`56,721 / 60,000`) | 0 | `5053149ba4bb0dd4d6bd5c0ff1adea06669d1be8a78cf73900d91a87e6d95605` |
 | [`model87.jelly`](model87.jelly) | **87** | `41` code + `46` weights | **95.00%** (`9,500 / 10,000`) | 94.44% (`56,662 / 60,000`) | 0 | `9edc093996a1a76d28e27dc0a4d39a0e7ae12526fab63226e641e5c68326ee2a` |
+
+---
+
+## `model77.jelly` (77 bytes — 95.17%)
+
+### Code (77 bytes, Jelly code page, no trailing newline)
+
+```text
+Z+Ɲ$9¡½µ_ƝæịI²µ⁹×þ5÷⁵ÆSḋ€µ⁺Æiµ“ḅ2`L>Ịṭ`<ḲḂẸÑ⁴¬ḄXṛȧn°ı§ƒµṄṚæ⁵WEþẏẇṙṚD’Bœs⁵ḋFM’
+```
+
+### Design & Training (`model77.jelly`)
+
+- **Architecture (`b9_nf5_d10`, 40 bytes of code + 37 bytes of binary weights):**
+  - Uses the exact same 40-byte `b9_nf5_d10` architecture selected via 5-fold `60,000`-image OOF CV for `model78_v3.jelly`, reducing the weight payload by one byte (`38 → 37` Jelly-safe base-250 bytes, zero byte `127`).
+  - Packs **295 binary weights** with leading bit `1` (`Bœs⁵` splits 295 bits across the 10 classes as `5 × 30 + 5 × 29`).
+- **Optimization (strictly on MNIST `train60k`):**
+  - Trained on all `60,000` MNIST training images via Global Continuous-to-Binary Homotopy (`32` proximal + sigmoid trajectories), Multi-Parent Class-Row Memetic Recombination, Path Relinking, Parallel Tempering, and Top-15 Confused-Pair 2-Class LNS (`BAL45` / `BAL55`), reaching **`56,670 / 60,000` (`94.450%`, `0` ties)** on `train60k` (`CE = 0.19941`, `s* = 2.11`).
+- **Test Verification:** Evaluated **once** in unmodified Dennis Mitchell Jelly (`70c9fd9`) on `t10k`: **`9,517 / 10,000` (`95.17%`, `0` ties)**.
 
 ---
 
